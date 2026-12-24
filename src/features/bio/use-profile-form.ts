@@ -1,8 +1,10 @@
 import { useForm, useStore } from "@tanstack/react-form";
+import { cropImage, type ImageCrop } from "@ui-sdk/react/image";
 import { toast } from "@ui-sdk/react/toast";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDashboardMutation } from "#/features/dashboard/use-dashboard-mutation";
 import { avatarProblem } from "#/features/files/file-rules";
+import { avatarOutput } from "./avatar-crop";
 import { removeAvatar, saveProfile, uploadAvatar } from "./bio.functions";
 import { type Profile, type ProfileInput, profileSchema } from "./bio.schema";
 
@@ -32,24 +34,48 @@ export function useProfileForm(profile: Profile, onSaved: () => void) {
 	};
 }
 
+type AvatarChange = { file: File; crop: ImageCrop } | null;
+
 export function useAvatar() {
 	const [problem, setProblem] = useState<string | null>(null);
+	const [source, setSource] = useState<{ file: File; url: string } | null>(
+		null,
+	);
+	const [isCropping, setIsCropping] = useState(false);
+	useEffect(() => {
+		return () => {
+			if (source) URL.revokeObjectURL(source.url);
+		};
+	}, [source]);
+
 	const change = useDashboardMutation({
-		run: (file: File | null) => {
-			if (!file) return removeAvatar();
+		run: async (next: AvatarChange) => {
+			if (!next) return removeAvatar();
+			const { file, crop } = next;
 			const data = new FormData();
-			data.set("file", file);
+			data.set("file", await cropImage(file, crop, avatarOutput(file, crop)));
 			return uploadAvatar({ data });
 		},
 		failure: "Couldn't change the picture",
+		onSuccess: () => setIsCropping(false),
 	});
 	return {
 		problem,
 		isChanging: change.isPending,
-		upload: (file: File) => {
+		isCropping,
+		sourceUrl: source?.url ?? null,
+		pick: (file: File) => {
 			const found = avatarProblem(file);
 			setProblem(found);
-			if (!found) change.mutate(file);
+			if (found) return;
+			setSource({ file, url: URL.createObjectURL(file) });
+			setIsCropping(true);
+		},
+		cancelCrop: () => {
+			if (!change.isPending) setIsCropping(false);
+		},
+		saveCrop: (crop: ImageCrop) => {
+			if (source) change.mutate({ file: source.file, crop });
 		},
 		remove: () => {
 			setProblem(null);

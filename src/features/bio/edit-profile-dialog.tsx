@@ -8,6 +8,7 @@ import { FormField, inputClass } from "#/components/ui/field";
 import { Modal, ModalFooter } from "#/components/ui/modal";
 import { cn } from "#/lib/cn";
 import { Avatar } from "./avatar";
+import { AvatarCropDialog } from "./avatar-crop-dialog";
 import { BIO_MAX_LENGTH, type Profile } from "./bio.schema";
 import { useAvatar, useProfileForm } from "./use-profile-form";
 
@@ -45,48 +46,80 @@ function EditProfileForm({
 }) {
 	const formRef = useRef<HTMLFormElement>(null);
 	const { form, values, isDirty, isSaving } = useProfileForm(profile, onClose);
+	const avatar = useAvatar();
 	const hint = useShortcutHint("mod+s");
 	useShortcut("mod+s", () => formRef.current?.requestSubmit(), {
 		layer: formRef,
 	});
 
 	return (
-		<form
-			className="flex min-h-0 flex-1 flex-col"
-			noValidate
-			onSubmit={(event) => {
-				event.preventDefault();
-				void form.handleSubmit();
-			}}
-			ref={formRef}
-		>
-			<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
-				<AvatarField profile={profile} />
-				<div className="grid gap-4 sm:grid-cols-2">
-					<form.Field name="name">
+		<>
+			<form
+				className="flex min-h-0 flex-1 flex-col"
+				noValidate
+				onSubmit={(event) => {
+					event.preventDefault();
+					void form.handleSubmit();
+				}}
+				ref={formRef}
+			>
+				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
+					<AvatarField avatar={avatar} profile={profile} />
+					<div className="grid gap-4 sm:grid-cols-2">
+						<form.Field name="name">
+							{(field) => (
+								<FormField
+									error={firstError(field.state.meta.errors)}
+									label="name"
+								>
+									<Input
+										className={inputClass}
+										onBlur={field.handleBlur}
+										onValueChange={(value) => field.handleChange(value)}
+										value={field.state.value}
+									/>
+								</FormField>
+							)}
+						</form.Field>
+						<form.Field name="tagline">
+							{(field) => (
+								<FormField
+									aside={<span className="text-fg3">optional</span>}
+									error={firstError(field.state.meta.errors)}
+									label="tagline"
+								>
+									<Input
+										className={inputClass}
+										onBlur={field.handleBlur}
+										onValueChange={(value) => field.handleChange(value)}
+										value={field.state.value}
+									/>
+								</FormField>
+							)}
+						</form.Field>
+					</div>
+					<form.Field name="bio">
 						{(field) => (
 							<FormField
+								aside={
+									<span
+										className={
+											values.bio.trim().length > BIO_MAX_LENGTH
+												? "text-err"
+												: "text-fg3"
+										}
+									>
+										{values.bio.trim().length}/{BIO_MAX_LENGTH}
+									</span>
+								}
 								error={firstError(field.state.meta.errors)}
-								label="name"
+								label="bio"
 							>
-								<Input
-									className={inputClass}
-									onBlur={field.handleBlur}
-									onValueChange={(value) => field.handleChange(value)}
-									value={field.state.value}
-								/>
-							</FormField>
-						)}
-					</form.Field>
-					<form.Field name="tagline">
-						{(field) => (
-							<FormField
-								aside={<span className="text-fg3">optional</span>}
-								error={firstError(field.state.meta.errors)}
-								label="tagline"
-							>
-								<Input
-									className={inputClass}
+								<Textarea
+									className={cn(
+										inputClass,
+										"h-24 resize-none py-2.5 leading-normal",
+									)}
 									onBlur={field.handleBlur}
 									onValueChange={(value) => field.handleChange(value)}
 									value={field.state.value}
@@ -95,53 +128,30 @@ function EditProfileForm({
 						)}
 					</form.Field>
 				</div>
-				<form.Field name="bio">
-					{(field) => (
-						<FormField
-							aside={
-								<span
-									className={
-										values.bio.trim().length > BIO_MAX_LENGTH
-											? "text-err"
-											: "text-fg3"
-									}
-								>
-									{values.bio.trim().length}/{BIO_MAX_LENGTH}
-								</span>
-							}
-							error={firstError(field.state.meta.errors)}
-							label="bio"
-						>
-							<Textarea
-								className={cn(
-									inputClass,
-									"h-24 resize-none py-2.5 leading-normal",
-								)}
-								onBlur={field.handleBlur}
-								onValueChange={(value) => field.handleChange(value)}
-								value={field.state.value}
-							/>
-						</FormField>
-					)}
-				</form.Field>
-			</div>
-			<ModalFooter hint={isDirty ? "unsaved changes" : "no changes"}>
-				<Button onClick={onClose} variant="quiet">
-					Cancel
-				</Button>
-				<Button disabled={!isDirty || isSaving} type="submit" variant="solid">
-					{isSaving ? "Saving…" : "Save changes"}
-					<span aria-hidden="true" className="font-mono text-11 opacity-60">
-						{hint.text}
-					</span>
-				</Button>
-			</ModalFooter>
-		</form>
+				<ModalFooter hint={isDirty ? "unsaved changes" : "no changes"}>
+					<Button onClick={onClose} variant="quiet">
+						Cancel
+					</Button>
+					<Button disabled={!isDirty || isSaving} type="submit" variant="solid">
+						{isSaving ? "Saving…" : "Save changes"}
+						<span aria-hidden="true" className="font-mono text-11 opacity-60">
+							{hint.text}
+						</span>
+					</Button>
+				</ModalFooter>
+			</form>
+			<AvatarCropDialog avatar={avatar} />
+		</>
 	);
 }
 
-function AvatarField({ profile }: { profile: Profile }) {
-	const avatar = useAvatar();
+function AvatarField({
+	profile,
+	avatar,
+}: {
+	profile: Profile;
+	avatar: ReturnType<typeof useAvatar>;
+}) {
 	return (
 		<div className="flex items-center gap-4">
 			<Avatar
@@ -154,7 +164,7 @@ function AvatarField({ profile }: { profile: Profile }) {
 					<FileInput
 						disabled={avatar.isChanging}
 						onValueChange={([file]) => {
-							if (file) avatar.upload(file);
+							if (file) avatar.pick(file);
 						}}
 						value={[]}
 					>
@@ -181,7 +191,7 @@ function AvatarField({ profile }: { profile: Profile }) {
 					role={avatar.problem ? "alert" : undefined}
 				>
 					{avatar.problem ??
-						"PNG or JPG · square · max 2 MB · published right away"}
+						"PNG or JPG · max 2 MB · crop it before it's published"}
 				</p>
 			</div>
 		</div>
