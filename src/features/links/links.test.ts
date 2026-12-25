@@ -47,7 +47,7 @@ describe("links", () => {
 			{
 				counts: true,
 				viaBio: false,
-				referrer: null,
+				source: null,
 				country: "ID",
 				device: "mobile",
 			},

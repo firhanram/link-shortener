@@ -30,14 +30,15 @@ import { inspectPage } from "./page-inspector.server";
 export const openPublicBio = createServerFn().handler(async () => {
 	const request = getRequest();
 	const now = Date.now();
-	if (readVisit(request).counts) {
+	const visit = readVisit(request);
+	if (visit.counts) {
 		waitUntil(
 			visitorId(request, env.VISITOR_HASH_SECRET).then((visitor) =>
 				recordBioView(env.DB, visitor, now),
 			),
 		);
 	}
-	return getPublicBio(env.DB, now);
+	return getPublicBio(env.DB, now, visit.source);
 });
 
 export const fetchBio = createServerFn()

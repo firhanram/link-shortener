@@ -21,6 +21,10 @@ pnpm dev
 
 `pnpm dev` uses a local D1 and R2, and lets you into the dashboard without Cloudflare Access. That bypass is not part of a production build.
 
+## See where clicks come from
+
+Analytics shows the site or app each click came from under "Clicked from", for all links or one. Some apps don't say who they are, and those clicks count as "unknown". To be sure of the source, add `?from=<name>` to the link you share there, such as `/gh?from=linkedin`. It works on the bio page too: `/?from=linkedin`. `utm_source` is read the same way.
+
 ## Environment variables
 
 `.env.example` says what each one is and where to find it.

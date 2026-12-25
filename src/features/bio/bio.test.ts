@@ -42,6 +42,16 @@ describe("bio page", () => {
 		await expect(reorderBioLinks(env.DB, ids.slice(1), NOW)).rejects.toThrow();
 	});
 
+	it("passes the visitor's source on to short links only", async () => {
+		await addUrl("One");
+		await addUrl("Two", "two");
+		const { links } = await getPublicBio(env.DB, NOW, "linkedin.com");
+		expect(links.map((link) => link.href)).toEqual([
+			"https://example.com/a",
+			"/two?bio_from=linkedin.com",
+		]);
+	});
+
 	it("reports a taken slug without adding anything", async () => {
 		await addUrl("One", "one");
 		expect(await addUrl("Two", "one")).toMatchObject({ ok: false });

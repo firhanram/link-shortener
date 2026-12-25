@@ -24,8 +24,8 @@ export function Breakdowns({
 			<Card meta={`by clicks · ${range}`} title="Top links">
 				<TopLinks links={analytics.topLinks} total={total} />
 			</Card>
-			<Card meta={range} title="Referrers">
-				<Shares shares={analytics.referrers} total={total} />
+			<Card meta={range} title="Clicked from">
+				<Shares shares={analytics.sources} total={total} />
 			</Card>
 			<Card meta={range} title="Locations">
 				<Shares shares={analytics.countries} total={total} />

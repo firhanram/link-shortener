@@ -74,9 +74,13 @@ describe("isDashboardPath", () => {
 describe("readVisit", () => {
 	const PHONE =
 		"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148";
-	const visit = (headers: Record<string, string> = {}, method = "GET") =>
+	const visit = (
+		headers: Record<string, string> = {},
+		method = "GET",
+		path = "/gh",
+	) =>
 		readVisit(
-			new Request("https://hello.example.com/gh", {
+			new Request(`https://hello.example.com${path}`, {
 				method,
 				headers: { "user-agent": PHONE, ...headers },
 			}),
@@ -86,17 +90,36 @@ describe("readVisit", () => {
 		expect(visit()).toMatchObject({
 			counts: true,
 			viaBio: false,
-			referrer: null,
+			source: null,
 			device: "mobile",
 		});
 		expect(visit({ referer: "https://hello.example.com/" })).toMatchObject({
 			viaBio: true,
-			referrer: null,
+			source: null,
 		});
 		expect(visit({ referer: "https://www.github.com/a" })).toMatchObject({
 			viaBio: false,
-			referrer: "github.com",
+			source: "github.com",
 		});
+	});
+	it.each([
+		["/gh", "https://lnkd.in/", "lnkd.in"],
+		["/gh", "android-app://com.linkedin.android/", "com.linkedin.android"],
+		["/gh?from=LinkedIn", null, "linkedin"],
+		["/gh?utm_source=chatgpt.com", "https://www.google.com/", "chatgpt.com"],
+		["/gh?from=<b>", "https://www.google.com/", "google.com"],
+		["/gh?bio_from=linkedin", "https://hello.example.com/", "linkedin"],
+		["/gh?bio_from=linkedin", null, null],
+	])("reads the source of %s from %s", (path, referer, source) => {
+		const headers: Record<string, string> = referer ? { referer } : {};
+		expect(visit(headers, "GET", path).source).toBe(source);
+	});
+	it("falls back to the app whose browser opened the link", () => {
+		const app = { "user-agent": `${PHONE} [LinkedInApp]/9.31` };
+		expect(visit(app)).toMatchObject({ counts: true, source: "linkedin" });
+		expect(visit({ ...app, referer: "https://dev.to/a" }).source).toBe(
+			"dev.to",
+		);
 	});
 	it("doesn't count the owner, bots, prefetches or HEAD", () => {
 		expect(

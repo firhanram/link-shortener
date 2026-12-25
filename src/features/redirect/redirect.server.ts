@@ -38,7 +38,7 @@ export async function recordClick(
 			linkId,
 			now,
 			visit.viaBio ? 1 : 0,
-			visit.referrer,
+			visit.source,
 			visit.country,
 			visit.device,
 			visitor,

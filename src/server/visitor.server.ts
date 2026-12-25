@@ -1,3 +1,9 @@
+import { appFromUserAgent, parseSourceTag } from "#/lib/traffic-source";
+
+// Added to the links on the bio page, so a click keeps the source that brought
+// the visitor there. The browser only reports the bio page itself.
+export const BIO_SOURCE_PARAM = "bio_from";
+
 export type Device = "mobile" | "desktop" | "tablet";
 
 const BOT =
@@ -12,7 +18,7 @@ export function deviceFrom(userAgent: string): Device {
 export type Visit = {
 	counts: boolean;
 	viaBio: boolean;
-	referrer: string | null;
+	source: string | null;
 	country: string | null;
 	device: Device;
 };
@@ -21,7 +27,8 @@ export function readVisit(request: Request): Visit {
 	const headers = request.headers;
 	const userAgent = headers.get("user-agent") ?? "";
 	const referer = URL.parse(headers.get("referer") ?? "");
-	const isInternal = referer?.host === new URL(request.url).host;
+	const url = new URL(request.url);
+	const isInternal = referer?.host === url.host;
 	const isOwnerClick =
 		isInternal && /^\/+dashboard(\/|$)/i.test(referer.pathname);
 	const isPrefetch = /prefetch|prerender/i.test(
@@ -37,8 +44,13 @@ export function readVisit(request: Request): Visit {
 			userAgent !== "" &&
 			!BOT.test(userAgent),
 		viaBio: isInternal && !isOwnerClick,
-		referrer:
-			referer && !isInternal ? referer.hostname.replace(/^www\./, "") : null,
+		source:
+			(isInternal
+				? parseSourceTag(url.searchParams.get(BIO_SOURCE_PARAM))
+				: (parseSourceTag(url.searchParams.get("from")) ??
+					parseSourceTag(url.searchParams.get("utm_source")) ??
+					referer?.hostname.replace(/^www\./, ""))) ||
+			appFromUserAgent(userAgent),
 		country: cf?.country ?? headers.get("cf-ipcountry"),
 		device: deviceFrom(userAgent),
 	};

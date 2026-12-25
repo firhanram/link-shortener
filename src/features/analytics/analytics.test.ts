@@ -31,12 +31,12 @@ describe("analytics", () => {
 	const click = (
 		linkId: string,
 		at: number,
-		{ viaBio = false, referrer = null as string | null, visitor = "a" } = {},
+		{ viaBio = false, source = null as string | null, visitor = "a" } = {},
 	) =>
 		recordClick(
 			env.DB,
 			linkId,
-			{ counts: true, viaBio, referrer, country: "ID", device: "mobile" },
+			{ counts: true, viaBio, source, country: "ID", device: "mobile" },
 			visitor,
 			at,
 		);
@@ -44,7 +44,7 @@ describe("analytics", () => {
 	it("adds up one period and compares it with the one before", async () => {
 		const gh = await createSlug("gh");
 		const cv = await createSlug("cv");
-		await click(gh, NOW, { referrer: "t.co" });
+		await click(gh, NOW, { source: "t.co" });
 		await click(gh, NOW - DAY, { viaBio: true, visitor: "b" });
 		await click(cv, NOW - 2 * DAY);
 		await click(gh, NOW - 8 * DAY);
@@ -64,10 +64,10 @@ describe("analytics", () => {
 		expect(all.buckets.at(-1)).toMatchObject({ direct: 1, viaBio: 0 });
 		expect(all.buckets.at(-2)).toMatchObject({ direct: 0, viaBio: 1 });
 		expect(all.topLinks.map((link) => link.slug)).toEqual(["gh", "cv"]);
-		expect(all.referrers.map((share) => share.label).sort()).toEqual([
+		expect(all.sources.map((share) => share.label).sort()).toEqual([
 			"bio page",
-			"direct",
-			"x.com / t.co",
+			"unknown",
+			"x",
 		]);
 		expect(all.countries).toEqual([
 			{ key: "Indonesia", label: "Indonesia", clicks: 3 },
@@ -80,6 +80,26 @@ describe("analytics", () => {
 			"UTC",
 		);
 		expect(one.clicks.value).toBe(1);
+	});
+
+	it("adds up one site's hosts, app and tag, with or without the bio page", async () => {
+		const gh = await createSlug("gh");
+		await click(gh, NOW, { source: "linkedin.com" });
+		await click(gh, NOW, { source: "lnkd.in" });
+		await click(gh, NOW, { source: "com.linkedin.android" });
+		await click(gh, NOW, { source: "linkedin", viaBio: true });
+		await click(gh, NOW);
+		const { sources, bioClicks } = await getAnalytics(
+			env.DB,
+			{ range: "7d", linkId: gh },
+			NOW,
+			"UTC",
+		);
+		expect(sources.map(({ label, clicks }) => [label, clicks])).toEqual([
+			["linkedin", 4],
+			["unknown", 1],
+		]);
+		expect(bioClicks).toBe(1);
 	});
 
 	it.each(RANGES)("puts every click of %s in a bucket", async (range) => {
@@ -117,8 +137,8 @@ describe("analytics", () => {
 		await click(gh, NOW, { viaBio: true });
 		const log = await getClickLog(env.DB, null, "Asia/Jakarta", NOW);
 		expect(log.map(({ time, source }) => [time, source])).toEqual([
-			["19:34:56", "bio"],
-			["18:34:56", "direct"],
+			["19:34:56", "bio page"],
+			["18:34:56", "unknown"],
 		]);
 	});
 });

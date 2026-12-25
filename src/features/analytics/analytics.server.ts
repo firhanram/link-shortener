@@ -1,3 +1,4 @@
+import { sourceName } from "#/lib/traffic-source";
 import type { Device } from "#/server/visitor.server";
 import type {
 	Analytics,
@@ -11,15 +12,9 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const SHARES_SHOWN = 5;
 
-export function referrerName(viaBio: boolean, host: string | null): string {
-	if (viaBio) return "bio page";
-	if (!host) return "direct";
-	if (host === "t.co" || host === "x.com" || host === "twitter.com") {
-		return "x.com / t.co";
-	}
-	if (/(^|\.)google\.[a-z.]+$/.test(host)) return "google";
-	if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) return "youtube";
-	return host;
+function sourceLabel(viaBio: boolean, source: string | null): string {
+	if (source) return sourceName(source);
+	return viaBio ? "bio page" : "unknown";
 }
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
@@ -43,7 +38,7 @@ function topShares(rows: { label: string; clicks: number }[]): Share[] {
 		.reduce((sum, share) => sum + share.clicks, 0);
 	return [
 		...sorted.slice(0, SHARES_SHOWN),
-		{ key: "other", label: "other", clicks: rest },
+		{ key: "(other)", label: "other", clicks: rest },
 	];
 }
 
@@ -89,8 +84,8 @@ export async function getAnalytics(
 			WHERE ${IN_PERIOD} GROUP BY links.id ORDER BY clicks DESC, links.slug`,
 		),
 		inPeriod(
-			`SELECT via_bio, CASE WHEN via_bio THEN NULL ELSE referrer END AS host,
-				COUNT(*) AS clicks FROM clicks WHERE ${IN_PERIOD} GROUP BY via_bio, host`,
+			`SELECT via_bio, referrer, COUNT(*) AS clicks FROM clicks
+			WHERE ${IN_PERIOD} GROUP BY via_bio, referrer`,
 		),
 		inPeriod(
 			`SELECT country, COUNT(*) AS clicks FROM clicks WHERE ${IN_PERIOD} GROUP BY country`,
@@ -138,10 +133,10 @@ export async function getAnalytics(
 		bioClicks: current.via_bio,
 		buckets: [...buckets.values()],
 		topLinks: rows<{ id: string; slug: string; clicks: number }>(5),
-		referrers: topShares(
-			rows<{ via_bio: number; host: string | null; clicks: number }>(6).map(
+		sources: topShares(
+			rows<{ via_bio: number; referrer: string | null; clicks: number }>(6).map(
 				(row) => ({
-					label: referrerName(row.via_bio === 1, row.host),
+					label: sourceLabel(row.via_bio === 1, row.referrer),
 					clicks: row.clicks,
 				}),
 			),
@@ -184,7 +179,7 @@ export async function getClickLog(
 		id: row.id,
 		time: clockTime(row.at + offset),
 		slug: row.slug,
-		source: row.via_bio ? "bio" : referrerName(false, row.referrer),
+		source: sourceLabel(row.via_bio === 1, row.referrer),
 		viaBio: row.via_bio === 1,
 		country: row.country ?? "??",
 		device: row.device,

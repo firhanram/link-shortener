@@ -32,7 +32,7 @@ export type Analytics = {
 	bioClicks: number;
 	buckets: ClickBucket[];
 	topLinks: { id: string; slug: string; clicks: number }[];
-	referrers: Share[];
+	sources: Share[];
 	countries: Share[];
 	devices: { device: Device; clicks: number }[];
 };
