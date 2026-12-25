@@ -60,8 +60,8 @@ export function appFromUserAgent(userAgent: string): string | null {
 	return IN_APP_BROWSERS.find(([app]) => app.test(userAgent))?.[1] ?? null;
 }
 
-export function parseSourceTag(value: string | null): string | null {
-	const tag = value?.trim().toLowerCase() ?? "";
+export function parseTag(value: string | null): string | null {
+	const tag = value?.trim().toLowerCase().replace(/\s+/g, "-") ?? "";
 	return /^[a-z0-9][a-z0-9._-]{0,99}$/.test(tag) ? tag : null;
 }
 

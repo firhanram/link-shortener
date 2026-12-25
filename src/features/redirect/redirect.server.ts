@@ -31,14 +31,17 @@ export async function recordClick(
 	now: number,
 ): Promise<void> {
 	await DB.prepare(
-		`INSERT INTO clicks (link_id, at, via_bio, referrer, country, device, visitor)
-		VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO clicks
+			(link_id, at, via_bio, referrer, medium, campaign, country, device, visitor)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 	)
 		.bind(
 			linkId,
 			now,
 			visit.viaBio ? 1 : 0,
 			visit.source,
+			visit.medium,
+			visit.campaign,
 			visit.country,
 			visit.device,
 			visitor,

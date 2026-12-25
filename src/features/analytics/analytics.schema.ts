@@ -33,6 +33,8 @@ export type Analytics = {
 	buckets: ClickBucket[];
 	topLinks: { id: string; slug: string; clicks: number }[];
 	sources: Share[];
+	mediums: Share[];
+	campaigns: Share[];
 	countries: Share[];
 	devices: { device: Device; clicks: number }[];
 };

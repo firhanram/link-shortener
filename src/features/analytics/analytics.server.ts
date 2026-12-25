@@ -94,6 +94,14 @@ export async function getAnalytics(
 			`SELECT device, COUNT(*) AS clicks FROM clicks WHERE ${IN_PERIOD}
 			GROUP BY device ORDER BY clicks DESC`,
 		),
+		inPeriod(
+			`SELECT medium AS label, COUNT(*) AS clicks FROM clicks
+			WHERE ${IN_PERIOD} AND medium IS NOT NULL GROUP BY medium`,
+		),
+		inPeriod(
+			`SELECT campaign AS label, COUNT(*) AS clicks FROM clicks
+			WHERE ${IN_PERIOD} AND campaign IS NOT NULL GROUP BY campaign`,
+		),
 	]);
 	const rows = <T>(index: number) => (results[index]?.results ?? []) as T[];
 
@@ -141,6 +149,8 @@ export async function getAnalytics(
 				}),
 			),
 		),
+		mediums: topShares(rows<{ label: string; clicks: number }>(9)),
+		campaigns: topShares(rows<{ label: string; clicks: number }>(10)),
 		countries: topShares(
 			rows<{ country: string | null; clicks: number }>(7).map((row) => ({
 				label: countryName(row.country),

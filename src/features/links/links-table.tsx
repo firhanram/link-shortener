@@ -16,6 +16,7 @@ import {
 	ExternalLink,
 	FileText,
 	Pencil,
+	Tag,
 	Trash2,
 } from "lucide-react";
 import { IconButton } from "#/components/ui/button";
@@ -33,6 +34,7 @@ export type LinkRowActions = {
 	onToggleBio: (link: LinkItem) => void;
 	onDelete: (link: LinkItem) => void;
 	onAnalytics: (link: LinkItem) => void;
+	onUtm: (link: LinkItem) => void;
 };
 
 type Row = LinkItem & {
@@ -152,6 +154,12 @@ const columns = helper.columns([
 							onSelect: () => {
 								window.open(`/${link.slug}`, "_blank");
 							},
+						},
+						{
+							label: "UTM link",
+							icon: Tag,
+							disabled: link.expired,
+							onSelect: () => link.actions.onUtm(link),
 						},
 						{
 							label: "Analytics",

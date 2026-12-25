@@ -1,0 +1,2 @@
+ALTER TABLE clicks ADD COLUMN medium TEXT;
+ALTER TABLE clicks ADD COLUMN campaign TEXT;

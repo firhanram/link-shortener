@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach } from "vitest";
 import { getPlatformProxy } from "wrangler";
 
@@ -13,7 +13,10 @@ export function useBindings(): Pick<Env, "DB" | "FILES"> {
 		dispose = proxy.dispose;
 		bindings.DB = proxy.env.DB;
 		bindings.FILES = proxy.env.FILES;
-		const sql = readFileSync("migrations/0001_init.sql", "utf8");
+		const sql = readdirSync("migrations")
+			.sort()
+			.map((file) => readFileSync(`migrations/${file}`, "utf8"))
+			.join("\n");
 		const statements = sql
 			.split(";")
 			.map((statement) => statement.trim())

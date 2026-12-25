@@ -8,7 +8,7 @@ import {
 	markBioPublished,
 } from "#/features/links/links.server";
 import { timeAgo } from "#/lib/format";
-import { BIO_SOURCE_PARAM } from "#/server/visitor.server";
+import { bioLinkQuery, type Origin } from "#/server/visitor.server";
 import type {
 	AddBioLinkInput,
 	BadgeInput,
@@ -122,11 +122,9 @@ export async function getBioOverview(
 export async function getPublicBio(
 	DB: D1Database,
 	now: number,
-	source: string | null = null,
+	origin?: Origin,
 ): Promise<PublicBio> {
-	const query = source
-		? `?${new URLSearchParams({ [BIO_SOURCE_PARAM]: source })}`
-		: "";
+	const query = origin ? bioLinkQuery(origin) : "";
 	const { profile, links } = await getBioOverview(DB, now);
 	return {
 		profile,

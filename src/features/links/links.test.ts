@@ -48,6 +48,8 @@ describe("links", () => {
 				counts: true,
 				viaBio: false,
 				source: null,
+				medium: null,
+				campaign: null,
 				country: "ID",
 				device: "mobile",
 			},

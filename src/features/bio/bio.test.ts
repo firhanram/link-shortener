@@ -45,10 +45,14 @@ describe("bio page", () => {
 	it("passes the visitor's source on to short links only", async () => {
 		await addUrl("One");
 		await addUrl("Two", "two");
-		const { links } = await getPublicBio(env.DB, NOW, "linkedin.com");
+		const { links } = await getPublicBio(env.DB, NOW, {
+			source: "linkedin.com",
+			medium: null,
+			campaign: "job-search",
+		});
 		expect(links.map((link) => link.href)).toEqual([
 			"https://example.com/a",
-			"/two?bio_from=linkedin.com",
+			"/two?bio_from=linkedin.com&bio_campaign=job-search",
 		]);
 	});
 

@@ -23,7 +23,9 @@ pnpm dev
 
 ## See where clicks come from
 
-Analytics shows the site or app each click came from under "Clicked from", for all links or one. Some apps don't say who they are, and those clicks count as "unknown". To be sure of the source, add `?from=<name>` to the link you share there, such as `/gh?from=linkedin`. It works on the bio page too: `/?from=linkedin`. `utm_source` is read the same way.
+Analytics shows the site or app each click came from under "Clicked from", for all links or one. Some apps don't say who they are, and those clicks count as "unknown". To be sure of the source, share a tagged link.
+
+"UTM link" on the Links and Bio pages builds one from a short link or the bio page, with a `utm_source` and optionally a `utm_medium` and `utm_campaign`. All three are counted in Analytics and none are passed on to the destination. `?from=<name>` is a shorter way to write `utm_source`.
 
 ## Environment variables
 

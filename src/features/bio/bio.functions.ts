@@ -38,7 +38,7 @@ export const openPublicBio = createServerFn().handler(async () => {
 			),
 		);
 	}
-	return getPublicBio(env.DB, now, visit.source);
+	return getPublicBio(env.DB, now, visit);
 });
 
 export const fetchBio = createServerFn()

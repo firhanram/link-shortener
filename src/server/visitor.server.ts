@@ -1,8 +1,12 @@
-import { appFromUserAgent, parseSourceTag } from "#/lib/traffic-source";
+import { appFromUserAgent, parseTag } from "#/lib/traffic-source";
 
-// Added to the links on the bio page, so a click keeps the source that brought
-// the visitor there. The browser only reports the bio page itself.
-export const BIO_SOURCE_PARAM = "bio_from";
+// Added to the links on the bio page, so a click keeps the tags and source that
+// brought the visitor there. The browser only reports the bio page itself.
+const BIO_PARAMS = {
+	source: "bio_from",
+	medium: "bio_medium",
+	campaign: "bio_campaign",
+};
 
 export type Device = "mobile" | "desktop" | "tablet";
 
@@ -19,6 +23,8 @@ export type Visit = {
 	counts: boolean;
 	viaBio: boolean;
 	source: string | null;
+	medium: string | null;
+	campaign: string | null;
 	country: string | null;
 	device: Device;
 };
@@ -28,6 +34,7 @@ export function readVisit(request: Request): Visit {
 	const userAgent = headers.get("user-agent") ?? "";
 	const referer = URL.parse(headers.get("referer") ?? "");
 	const url = new URL(request.url);
+	const tag = (name: string) => parseTag(url.searchParams.get(name));
 	const isInternal = referer?.host === url.host;
 	const isOwnerClick =
 		isInternal && /^\/+dashboard(\/|$)/i.test(referer.pathname);
@@ -46,14 +53,26 @@ export function readVisit(request: Request): Visit {
 		viaBio: isInternal && !isOwnerClick,
 		source:
 			(isInternal
-				? parseSourceTag(url.searchParams.get(BIO_SOURCE_PARAM))
-				: (parseSourceTag(url.searchParams.get("from")) ??
-					parseSourceTag(url.searchParams.get("utm_source")) ??
+				? tag(BIO_PARAMS.source)
+				: (tag("from") ??
+					tag("utm_source") ??
 					referer?.hostname.replace(/^www\./, ""))) ||
 			appFromUserAgent(userAgent),
+		medium: tag(isInternal ? BIO_PARAMS.medium : "utm_medium"),
+		campaign: tag(isInternal ? BIO_PARAMS.campaign : "utm_campaign"),
 		country: cf?.country ?? headers.get("cf-ipcountry"),
 		device: deviceFrom(userAgent),
 	};
+}
+
+export type Origin = Pick<Visit, "source" | "medium" | "campaign">;
+
+export function bioLinkQuery({ source, medium, campaign }: Origin): string {
+	const params = new URLSearchParams();
+	if (source) params.set(BIO_PARAMS.source, source);
+	if (medium) params.set(BIO_PARAMS.medium, medium);
+	if (campaign) params.set(BIO_PARAMS.campaign, campaign);
+	return params.size > 0 ? `?${params}` : "";
 }
 
 export async function visitorId(

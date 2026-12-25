@@ -70,6 +70,8 @@ function PaletteBody({ onDone }: { onDone: () => void }) {
 				});
 			case "add-bio-link":
 				return void navigate({ to: "/dashboard/bio", search: { add: true } });
+			case "utm-link":
+				return void navigate({ to: "/dashboard", search: { utm: "bio" } });
 			case "go":
 				return void navigate({ to: action.to });
 		}

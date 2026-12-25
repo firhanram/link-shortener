@@ -1,10 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Link2, Plus } from "lucide-react";
+import { Link2, Plus, Tag } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { EmptyState, PageHeader } from "#/components/ui/page";
 import { Segmented } from "#/components/ui/segmented";
+import { UtmDialog } from "#/features/utm/utm-dialog";
+import { BIO_TARGET } from "#/features/utm/utm-link";
 import { cn } from "#/lib/cn";
 import { plural } from "#/lib/format";
 import { getSiteHost } from "#/lib/origin";
@@ -18,6 +20,7 @@ export type LinksSearch = {
 	panel?: "new" | "closed";
 	edit?: string;
 	slug?: string;
+	utm?: string;
 };
 
 export function LinksPage({ search }: { search: LinksSearch }) {
@@ -46,6 +49,7 @@ export function LinksPage({ search }: { search: LinksSearch }) {
 				go({ panel: "closed" });
 			}
 		},
+		onUtm: (link) => go({ ...search, utm: link.id }),
 		onAnalytics: (link) =>
 			navigate({ to: "/dashboard/analytics", search: { link: link.id } }),
 	});
@@ -73,6 +77,10 @@ export function LinksPage({ search }: { search: LinksSearch }) {
 							value={filter}
 						/>
 					)}
+					<Button onClick={() => go({ ...search, utm: BIO_TARGET })}>
+						<Tag aria-hidden="true" size={13} />
+						UTM link
+					</Button>
 					<Button onClick={() => go({ panel: "new" })} variant="solid">
 						<Plus aria-hidden="true" size={14} />
 						New link
@@ -99,6 +107,11 @@ export function LinksPage({ search }: { search: LinksSearch }) {
 					</>
 				)}
 			</div>
+			<UtmDialog
+				links={links}
+				onClose={() => go({ ...search, utm: undefined })}
+				target={search.utm ?? null}
+			/>
 			{hasPanel && (
 				<aside
 					className={cn(
