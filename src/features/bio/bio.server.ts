@@ -8,6 +8,7 @@ import {
 	markBioPublished,
 } from "#/features/links/links.server";
 import { timeAgo } from "#/lib/format";
+import { bioLinkQuery, type Origin } from "#/server/visitor.server";
 import type {
 	AddBioLinkInput,
 	BadgeInput,
@@ -121,13 +122,20 @@ export async function getBioOverview(
 export async function getPublicBio(
 	DB: D1Database,
 	now: number,
+	origin?: Origin,
 ): Promise<PublicBio> {
+	const query = origin ? bioLinkQuery(origin) : "";
 	const { profile, links } = await getBioOverview(DB, now);
 	return {
 		profile,
 		links: links
 			.filter((link) => link.visible && !link.expired)
-			.map(({ id, label, href, image }) => ({ id, label, href, image })),
+			.map(({ id, label, href, image, linkId }) => ({
+				id,
+				label,
+				href: linkId ? href + query : href,
+				image,
+			})),
 	};
 }
 

@@ -33,14 +33,17 @@ export function ClickLog({ linkId }: { linkId: string | null }) {
 						style={{ opacity: 1 - index * 0.06 }}
 					>
 						<span className="text-fg3">{entry.time}</span>
-						<span className="w-24 truncate text-accent">/{entry.slug}</span>
+						<span className="w-20 truncate text-accent">/{entry.slug}</span>
 						<span
 							className={cn(
 								"min-w-0 flex-1 truncate",
 								entry.viaBio ? "text-syn-blue" : "text-fg2",
 							)}
 						>
-							← {entry.source}
+							←{" "}
+							{entry.viaBio && entry.source !== "bio page"
+								? `bio/${entry.source}`
+								: entry.source}
 						</span>
 						<span className="text-fg3">
 							{entry.country} · {entry.device}

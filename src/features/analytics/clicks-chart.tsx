@@ -18,7 +18,7 @@ export function ClicksChart({ analytics }: { analytics: Analytics }) {
 				<span className="flex gap-4 font-mono text-11 text-fg2">
 					<Legend
 						className="bg-accent"
-						label="direct"
+						label="not via bio"
 						value={clicks.value - bioClicks}
 					/>
 					<Legend className="bg-syn-blue" label="via bio" value={bioClicks} />
@@ -68,7 +68,7 @@ export function ClicksChart({ analytics }: { analytics: Analytics }) {
 										{bucket.title} · {formatCount(total(bucket))}
 									</p>
 									<p className="mt-1.5 text-accent">
-										direct {formatCount(bucket.direct)}
+										not via bio {formatCount(bucket.direct)}
 									</p>
 									<p className="mt-1 text-syn-blue">
 										via bio {formatCount(bucket.viaBio)}
@@ -84,7 +84,7 @@ export function ClicksChart({ analytics }: { analytics: Analytics }) {
 				<thead>
 					<tr>
 						<th scope="col">{bucketUnit}</th>
-						<th scope="col">direct</th>
+						<th scope="col">not via bio</th>
 						<th scope="col">via bio</th>
 					</tr>
 				</thead>

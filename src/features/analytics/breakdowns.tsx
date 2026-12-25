@@ -24,8 +24,18 @@ export function Breakdowns({
 			<Card meta={`by clicks · ${range}`} title="Top links">
 				<TopLinks links={analytics.topLinks} total={total} />
 			</Card>
-			<Card meta={range} title="Referrers">
-				<Shares shares={analytics.referrers} total={total} />
+			<Card meta={range} title="Clicked from">
+				<Shares shares={analytics.sources} total={total} />
+				<TagShares
+					label="utm_medium"
+					shares={analytics.mediums}
+					total={total}
+				/>
+				<TagShares
+					label="utm_campaign"
+					shares={analytics.campaigns}
+					total={total}
+				/>
 			</Card>
 			<Card meta={range} title="Locations">
 				<Shares shares={analytics.countries} total={total} />
@@ -123,6 +133,24 @@ function Shares({ shares, total }: { shares: Share[]; total: number }) {
 				</li>
 			))}
 		</ul>
+	);
+}
+
+function TagShares({
+	label,
+	shares,
+	total,
+}: {
+	label: string;
+	shares: Share[];
+	total: number;
+}) {
+	if (shares.length === 0) return null;
+	return (
+		<div className="mt-4 border-line border-t pt-3">
+			<h3 className="mb-2.5 font-mono text-11 text-fg3">{label}</h3>
+			<Shares shares={shares} total={total} />
+		</div>
 	);
 }
 

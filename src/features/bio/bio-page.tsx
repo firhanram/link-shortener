@@ -1,10 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Copy, Plus } from "lucide-react";
+import { Copy, Plus, Tag } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { EmptyState, PageHeader } from "#/components/ui/page";
 import { linksQuery } from "#/features/links/links.queries";
+import { UtmDialog } from "#/features/utm/utm-dialog";
+import { BIO_TARGET } from "#/features/utm/utm-link";
 import { copyText } from "#/lib/clipboard";
 import { plural } from "#/lib/format";
 import { getOrigin, getSiteHost } from "#/lib/origin";
@@ -21,6 +23,7 @@ export function BioPage({ isAdding }: { isAdding: boolean }) {
 	const { data: overview } = useSuspenseQuery(linksQuery());
 	const { links, failedId, isUnsaved, reorder } = useBioOrder(bio.links);
 	const [isEditingProfile, setEditingProfile] = useState(false);
+	const [isTagging, setTagging] = useState(false);
 	const navigate = useNavigate();
 	const setAdding = (add: boolean) =>
 		navigate({
@@ -56,6 +59,10 @@ export function BioPage({ isAdding }: { isAdding: boolean }) {
 					<Button onClick={() => copyText(getOrigin())}>
 						<Copy aria-hidden="true" size={13} />
 						Copy URL
+					</Button>
+					<Button onClick={() => setTagging(true)}>
+						<Tag aria-hidden="true" size={13} />
+						UTM link
 					</Button>
 					<Button onClick={() => setAdding(true)} variant="solid">
 						<Plus aria-hidden="true" size={14} />
@@ -103,6 +110,11 @@ export function BioPage({ isAdding }: { isAdding: boolean }) {
 					</section>
 				)}
 			</div>
+			<UtmDialog
+				links={overview.links}
+				onClose={() => setTagging(false)}
+				target={isTagging ? BIO_TARGET : null}
+			/>
 			<BioPreview
 				bio={{
 					profile: bio.profile,

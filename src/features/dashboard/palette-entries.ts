@@ -7,6 +7,7 @@ export type PaletteAction =
 	| { type: "link"; url: string }
 	| { type: "new-link"; slug?: string }
 	| { type: "add-bio-link" }
+	| { type: "utm-link" }
 	| {
 			type: "go";
 			to: "/dashboard" | "/dashboard/bio" | "/dashboard/analytics";
@@ -76,6 +77,12 @@ export function buildPalette({
 					label: "Add bio link",
 					detail: "B",
 					action: { type: "add-bio-link" },
+				},
+				{
+					id: "utm-link",
+					label: "Create UTM link",
+					detail: "",
+					action: { type: "utm-link" },
 				},
 				{
 					id: "copy-bio",
