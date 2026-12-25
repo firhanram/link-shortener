@@ -52,5 +52,5 @@ export function useUtmForm({
 		),
 	) as UtmErrors;
 
-	return { form, values, errors, url: linkFor(values) };
+	return { form, errors, url: linkFor(values) };
 }

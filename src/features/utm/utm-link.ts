@@ -1,15 +1,44 @@
 import type { LinkItem } from "#/features/links/links.schema";
-import { parseTag } from "#/lib/traffic-source";
+import { KNOWN_SOURCES, parseTag, TAG_ALIASES } from "#/lib/traffic-source";
 
 export const BIO_TARGET = "bio";
 
-export const SOURCE_SUGGESTIONS = [
-	"linkedin",
-	"instagram",
-	"whatsapp",
-	"x",
-	"newsletter",
+// The host its clicks are reported under without a tag, so both add up.
+export const PERSONAL_SITE = "firhanram.com";
+
+const OTHER_SOURCES: SourceSuggestion[] = [
+	{ value: PERSONAL_SITE, group: "yours", keywords: ["personal site"] },
+	{ value: "newsletter", group: "email and search", keywords: ["email"] },
+	{ value: "email", group: "email and search", keywords: ["signature"] },
+	{ value: "google", group: "email and search", keywords: ["search"] },
+	{ value: "resume", group: "offline", keywords: ["cv"] },
+	{ value: "qr", group: "offline", keywords: ["print", "card"] },
 ];
+
+type SourceSuggestion = { value: string; group: string; keywords: string[] };
+
+const GROUPS = [
+	"yours",
+	"social",
+	"messaging",
+	"work and writing",
+	"email and search",
+	"offline",
+];
+
+export const SOURCE_GROUPS = GROUPS.map((label) => ({
+	label,
+	items: [
+		...KNOWN_SOURCES.map(({ name, group }) => ({
+			value: name,
+			group,
+			keywords: Object.keys(TAG_ALIASES).filter(
+				(alias) => TAG_ALIASES[alias] === name,
+			),
+		})),
+		...OTHER_SOURCES,
+	].filter(({ group }) => group === label),
+}));
 
 const TAGS = ["source", "medium", "campaign"] as const;
 type Tag = (typeof TAGS)[number];

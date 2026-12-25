@@ -5,9 +5,10 @@ import { Button } from "#/components/ui/button";
 import { FormField, monoInputClass } from "#/components/ui/field";
 import { Modal, ModalFooter } from "#/components/ui/modal";
 import { Picker } from "#/components/ui/picker";
+import { SuggestInput } from "#/components/ui/suggest-input";
 import type { LinkItem } from "#/features/links/links.schema";
 import { useUtmForm } from "./use-utm-form";
-import { SOURCE_SUGGESTIONS, utmTargets } from "./utm-link";
+import { SOURCE_GROUPS, utmTargets } from "./utm-link";
 
 export function UtmDialog({
 	target,
@@ -21,7 +22,7 @@ export function UtmDialog({
 	return (
 		<Modal
 			description="tag a link, then see its clicks in Analytics"
-			initialFocus="input"
+			initialFocus="[aria-label=Link]"
 			onClose={onClose}
 			open={target !== null}
 			title="UTM link"
@@ -45,7 +46,7 @@ function UtmForm({
 	onClose: () => void;
 }) {
 	const [targets] = useState(() => utmTargets(links, Date.now()));
-	const { form, values, errors, url } = useUtmForm({ target, targets });
+	const { form, errors, url } = useUtmForm({ target, targets });
 
 	return (
 		<form
@@ -73,32 +74,20 @@ function UtmForm({
 				</form.Field>
 				<form.Field name="source">
 					{(field) => (
-						<div className="flex flex-col gap-2">
-							<FormField error={errors.source} label="utm_source">
-								<Input
-									autoCapitalize="none"
-									className={monoInputClass}
-									onBlur={field.handleBlur}
-									onValueChange={(value) => field.handleChange(value)}
-									placeholder="where you share it"
-									spellCheck={false}
-									value={field.state.value}
-								/>
-							</FormField>
-							<div className="flex flex-wrap gap-2 font-mono text-11">
-								{SOURCE_SUGGESTIONS.map((source) => (
-									<button
-										aria-pressed={values.source === source}
-										className="rounded border border-line bg-raised px-2 py-1 text-fg2 hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
-										key={source}
-										onClick={() => field.handleChange(source)}
-										type="button"
-									>
-										{source}
-									</button>
-								))}
-							</div>
-						</div>
+						<FormField
+							error={errors.source}
+							label="utm_source"
+							note="pick one or type your own"
+						>
+							<SuggestInput
+								groups={SOURCE_GROUPS}
+								onBlur={field.handleBlur}
+								onChange={field.handleChange}
+								placeholder="where you share it"
+								triggerLabel="Show all sources"
+								value={field.state.value}
+							/>
+						</FormField>
 					)}
 				</form.Field>
 				<div className="grid gap-4 sm:grid-cols-2">

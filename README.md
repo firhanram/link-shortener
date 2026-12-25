@@ -25,7 +25,7 @@ pnpm dev
 
 Analytics shows the site or app each click came from under "Clicked from", for all links or one. Some apps don't say who they are, and those clicks count as "unknown". To be sure of the source, share a tagged link.
 
-"UTM link" on the Links and Bio pages builds one from a short link or the bio page, with a `utm_source` and optionally a `utm_medium` and `utm_campaign`. All three are counted in Analytics and none are passed on to the destination. `?from=<name>` is a shorter way to write `utm_source`.
+"UTM link" on the Links and Bio pages builds one from a short link or the bio page, with a `utm_source`, picked from a list or typed, and optionally a `utm_medium` and `utm_campaign`. All three are counted in Analytics and none are passed on to the destination. `?from=<name>` is a shorter way to write `utm_source`.
 
 ## Environment variables
 
