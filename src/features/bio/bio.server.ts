@@ -20,6 +20,7 @@ import type {
 	PublicBio,
 	SocialInput,
 } from "./bio.schema";
+import { type BioThemeId, toBioThemeId } from "./bio-themes";
 import { storeFavicon } from "./page-inspector.server";
 import { resolveSocial } from "./social";
 
@@ -32,6 +33,7 @@ type ProfileRow = {
 	avatar_key: string | null;
 	badges: string;
 	socials: string;
+	theme: string;
 	published_at: number;
 };
 
@@ -72,6 +74,7 @@ function toProfile(row: ProfileRow): Profile {
 				image: toIconImage(social.icon ?? resolved.icon),
 			};
 		}),
+		theme: toBioThemeId(row.theme),
 	};
 }
 
@@ -364,6 +367,18 @@ export async function updateSocials(
 		"UPDATE profile SET socials = ?, published_at = ? WHERE id = 1",
 	)
 		.bind(JSON.stringify(socials), now)
+		.run();
+}
+
+export async function updateTheme(
+	DB: D1Database,
+	theme: BioThemeId,
+	now: number,
+): Promise<void> {
+	await DB.prepare(
+		"UPDATE profile SET theme = ?, published_at = ? WHERE id = 1",
+	)
+		.bind(theme, now)
 		.run();
 }
 

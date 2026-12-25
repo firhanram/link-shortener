@@ -4,15 +4,19 @@ import { Button } from "#/components/ui/button";
 import { Avatar } from "./avatar";
 import type { Profile } from "./bio.schema";
 import { BadgeEditor, SocialEditor } from "./chip-editor";
+import { ThemePicker } from "./theme-picker";
 import { useProfileChips } from "./use-bio-actions";
+import type { BioThemeControl } from "./use-bio-theme";
 
 const MAX_CHIPS = 8;
 
 export function ProfileCard({
 	profile,
+	theme,
 	onEdit,
 }: {
 	profile: Profile;
+	theme: BioThemeControl;
 	onEdit: () => void;
 }) {
 	const chips = useProfileChips(profile);
@@ -77,6 +81,12 @@ export function ProfileCard({
 					</li>
 				)}
 			</ChipRow>
+			<div className="flex items-center gap-3 border-line border-t px-4 py-3">
+				<span className="w-14 shrink-0 font-mono text-10 text-fg3 uppercase tracking-[1px]">
+					theme
+				</span>
+				<ThemePicker theme={theme} />
+			</div>
 		</section>
 	);
 }

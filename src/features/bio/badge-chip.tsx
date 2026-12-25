@@ -6,7 +6,7 @@ import type { BadgeColor } from "./bio.schema";
 export const badgeText: Record<BadgeColor, string> = {
 	gray: "text-fg2",
 	green: "text-ok",
-	amber: "text-accent",
+	amber: "text-syn-yellow",
 	blue: "text-syn-blue",
 	purple: "text-syn-purple",
 	red: "text-err",

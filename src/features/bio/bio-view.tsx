@@ -7,6 +7,7 @@ import { getOrigin, getSiteHost } from "#/lib/origin";
 import { Avatar } from "./avatar";
 import { BadgeChip } from "./badge-chip";
 import type { Profile, PublicBio, PublicBioLink } from "./bio.schema";
+import { bioThemeStyle } from "./bio-themes";
 import { useNumberShortcuts } from "./use-number-shortcuts";
 
 async function share(title: string) {
@@ -36,7 +37,10 @@ export function BioView({
 	const Heading = preview ? "p" : "h1";
 
 	return (
-		<div className="@container min-h-full">
+		<div
+			className="@container min-h-full bg-bg text-fg"
+			style={bioThemeStyle(profile.theme)}
+		>
 			<div className="flex min-h-[inherit] flex-col @4xl:dot-grid">
 				<header className="flex h-9 shrink-0 items-center gap-3 border-line border-b bg-raised px-3.5 @4xl:h-14 @4xl:bg-panel @4xl:px-8">
 					<WindowDots />

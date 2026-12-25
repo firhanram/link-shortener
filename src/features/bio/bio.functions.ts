@@ -8,6 +8,7 @@ import { readVisit, visitorId } from "#/server/visitor.server";
 import {
 	addBioLinkSchema,
 	badgeListSchema,
+	bioThemeSchema,
 	editBioLinkSchema,
 	profileSchema,
 	socialListSchema,
@@ -24,6 +25,7 @@ import {
 	updateBadges,
 	updateProfile,
 	updateSocials,
+	updateTheme,
 } from "./bio.server";
 import { inspectPage } from "./page-inspector.server";
 
@@ -87,6 +89,11 @@ export const saveSocials = createServerFn({ method: "POST" })
 	.middleware([requireAccess])
 	.validator(socialListSchema)
 	.handler(({ data }) => updateSocials(env.DB, data, Date.now()));
+
+export const saveBioTheme = createServerFn({ method: "POST" })
+	.middleware([requireAccess])
+	.validator(z.object({ theme: bioThemeSchema }))
+	.handler(({ data }) => updateTheme(env.DB, data.theme, Date.now()));
 
 export const uploadAvatar = createServerFn({ method: "POST" })
 	.middleware([requireAccess])

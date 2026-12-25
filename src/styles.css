@@ -20,6 +20,7 @@
 	--accent-ink: #1a1200;
 	--ok: #3fb950;
 	--err: #f85149;
+	--syn-yellow: #ffb020;
 	--syn-blue: #79c0ff;
 	--syn-purple: #d2a8ff;
 	--hover-bg: #ffb02014;
@@ -39,6 +40,7 @@
 	--accent: #c98500;
 	--ok: #1a7f37;
 	--err: #cf222e;
+	--syn-yellow: #c98500;
 	--syn-blue: #0550ae;
 	--syn-purple: #8250df;
 	--hover-bg: #fdf3dc;
@@ -58,6 +60,7 @@
 	--color-accent-ink: var(--accent-ink);
 	--color-ok: var(--ok);
 	--color-err: var(--err);
+	--color-syn-yellow: var(--syn-yellow);
 	--color-syn-blue: var(--syn-blue);
 	--color-syn-purple: var(--syn-purple);
 	--color-hover: var(--hover-bg);
