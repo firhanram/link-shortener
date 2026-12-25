@@ -1,4 +1,5 @@
 import { linkFileKey } from "#/features/files/files.server";
+import { forgetLinks } from "#/features/redirect/link-cache.server";
 import { guessFileIcon, guessIcon } from "#/lib/icon-guess";
 import { slugCandidates, slugError } from "#/lib/slug";
 import { displayUrl } from "#/lib/url";
@@ -12,7 +13,7 @@ import type {
 	SlugStatus,
 } from "./links.schema";
 
-type Bindings = Pick<Env, "DB" | "FILES">;
+type Bindings = Pick<Env, "DB" | "FILES" | "LINK_CACHE">;
 
 export type LinkRow = {
 	id: string;
@@ -233,14 +234,16 @@ export async function createLink(
 }
 
 export async function updateLink(
-	{ DB, FILES }: Bindings,
+	{ DB, FILES, LINK_CACHE }: Bindings,
 	id: string,
 	input: SaveLinkInput,
 	now: number,
 ): Promise<SaveLinkResult> {
-	const current = await DB.prepare("SELECT file_id FROM links WHERE id = ?")
+	const current = await DB.prepare(
+		"SELECT slug, file_id FROM links WHERE id = ?",
+	)
 		.bind(id)
-		.first<{ file_id: string | null }>();
+		.first<{ slug: string; file_id: string | null }>();
 	if (!current) throw new Error("This link no longer exists.");
 
 	const { destination } = input;
@@ -281,6 +284,7 @@ export async function updateLink(
 	} catch (error) {
 		return saveFailure(error, input.slug);
 	}
+	await forgetLinks(LINK_CACHE, [current.slug, input.slug]);
 	if (replacedFileId) await FILES.delete(linkFileKey(replacedFileId));
 	return { ok: true, id, slug: input.slug };
 }
@@ -315,22 +319,27 @@ export async function setLinkInBio(
 }
 
 export async function deleteLink(
-	{ DB, FILES }: Bindings,
+	{ DB, FILES, LINK_CACHE }: Bindings,
 	id: string,
 	now: number,
 ): Promise<void> {
 	const row = await DB.prepare(
-		`SELECT links.file_id, bio_links.favicon_key FROM links
+		`SELECT links.slug, links.file_id, bio_links.favicon_key FROM links
 		LEFT JOIN bio_links ON bio_links.link_id = links.id WHERE links.id = ?`,
 	)
 		.bind(id)
-		.first<{ file_id: string | null; favicon_key: string | null }>();
+		.first<{
+			slug: string;
+			file_id: string | null;
+			favicon_key: string | null;
+		}>();
 	if (!row) return;
 	await DB.batch([
 		DB.prepare("DELETE FROM links WHERE id = ?").bind(id),
 		DB.prepare("DELETE FROM files WHERE id = ?").bind(row.file_id),
 		markBioPublished(DB, now),
 	]);
+	await forgetLinks(LINK_CACHE, [row.slug]);
 	const keys = [
 		row.file_id ? linkFileKey(row.file_id) : null,
 		row.favicon_key,

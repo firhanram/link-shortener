@@ -7,7 +7,11 @@ import {
 } from "#/features/links/links.server";
 import type { Visit } from "#/server/visitor.server";
 
-export type ActiveLink = { id: string; destination: LinkDestination };
+export type ActiveLink = {
+	id: string;
+	destination: LinkDestination;
+	expiresAt: number | null;
+};
 
 export async function findActiveLink(
 	DB: D1Database,
@@ -20,7 +24,9 @@ export async function findActiveLink(
 	)
 		.bind(slug.toLowerCase(), now)
 		.first<LinkRow>();
-	return row ? { id: row.id, destination: toDestination(row) } : null;
+	return row
+		? { id: row.id, destination: toDestination(row), expiresAt: row.expires_at }
+		: null;
 }
 
 export async function recordClick(
