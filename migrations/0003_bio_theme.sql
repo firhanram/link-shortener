@@ -1,0 +1,1 @@
+ALTER TABLE profile ADD COLUMN theme TEXT NOT NULL DEFAULT 'default';

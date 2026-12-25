@@ -10,6 +10,7 @@ import {
 	reorderBioLinks,
 	updateBadges,
 	updateSocials,
+	updateTheme,
 } from "./bio.server";
 import { applyOrder, moveBy } from "./bio-order";
 import { resolveSocial } from "./social";
@@ -117,6 +118,18 @@ describe("bio page", () => {
 		await expect(
 			updateSocials(env.DB, [{ id, value: "firhan", icon: null }], NOW),
 		).rejects.toThrow();
+	});
+
+	it("saves the theme and falls back to the default for unknown ones", async () => {
+		const theme = async () => (await getPublicBio(env.DB, NOW)).profile.theme;
+		expect(await theme()).toBe("default");
+		await updateTheme(env.DB, "catppuccin-mocha", NOW + 1);
+		expect(await theme()).toBe("catppuccin-mocha");
+		expect((await getBioOverview(env.DB, NOW + 2)).publishedAt).toBe(NOW + 1);
+		await env.DB.prepare(
+			"UPDATE profile SET theme = 'retired' WHERE id = 1",
+		).run();
+		expect(await theme()).toBe("default");
 	});
 });
 

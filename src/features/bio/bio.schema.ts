@@ -3,6 +3,7 @@ import type { IconImage } from "#/features/icons/icon";
 import { titleSchema } from "#/features/links/links.schema";
 import { slugSchema } from "#/lib/slug";
 import { webUrlSchema } from "#/lib/url";
+import { BIO_THEME_IDS, type BioThemeId } from "./bio-themes";
 
 export const BIO_MAX_LENGTH = 160;
 
@@ -16,6 +17,8 @@ export const BADGE_COLORS = [
 ] as const;
 export const badgeColorSchema = z.enum(BADGE_COLORS);
 export type BadgeColor = z.infer<typeof badgeColorSchema>;
+
+export const bioThemeSchema = z.enum(BIO_THEME_IDS);
 
 export const iconNameSchema = z.string().max(60).nullable();
 
@@ -90,6 +93,7 @@ export type Profile = {
 	avatarUrl: string | null;
 	badges: Badge[];
 	socials: Social[];
+	theme: BioThemeId;
 };
 
 export type PublicBioLink = {

@@ -30,7 +30,9 @@ export function useBindings(): Pick<Env, "DB" | "FILES" | "LINK_CACHE"> {
 	beforeEach(async () => {
 		await bindings.DB.batch([
 			...TABLES.map((table) => bindings.DB.prepare(`DELETE FROM ${table}`)),
-			bindings.DB.prepare("UPDATE profile SET badges = '[]', socials = '[]'"),
+			bindings.DB.prepare(
+				"UPDATE profile SET badges = '[]', socials = '[]', theme = 'default'",
+			),
 		]);
 		const { keys } = await bindings.LINK_CACHE.list();
 		await Promise.all(keys.map((key) => bindings.LINK_CACHE.delete(key.name)));

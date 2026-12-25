@@ -17,11 +17,13 @@ import { BioPreview } from "./bio-preview";
 import { EditProfileDialog } from "./edit-profile-dialog";
 import { ProfileCard } from "./profile-card";
 import { useBioOrder } from "./use-bio-order";
+import { useBioTheme } from "./use-bio-theme";
 
 export function BioPage({ isAdding }: { isAdding: boolean }) {
 	const { data: bio } = useSuspenseQuery(bioQuery());
 	const { data: overview } = useSuspenseQuery(linksQuery());
 	const { links, failedId, isUnsaved, reorder } = useBioOrder(bio.links);
+	const theme = useBioTheme(bio.profile.theme);
 	const [isEditingProfile, setEditingProfile] = useState(false);
 	const [isTagging, setTagging] = useState(false);
 	const navigate = useNavigate();
@@ -72,6 +74,7 @@ export function BioPage({ isAdding }: { isAdding: boolean }) {
 				<ProfileCard
 					onEdit={() => setEditingProfile(true)}
 					profile={bio.profile}
+					theme={theme}
 				/>
 				{links.length === 0 ? (
 					<EmptyState
@@ -117,7 +120,7 @@ export function BioPage({ isAdding }: { isAdding: boolean }) {
 			/>
 			<BioPreview
 				bio={{
-					profile: bio.profile,
+					profile: { ...bio.profile, theme: theme.shown },
 					links: links.filter((link) => link.visible && !link.expired),
 				}}
 			/>
