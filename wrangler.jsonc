@@ -19,5 +19,6 @@
     }
   ],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "link-shortener-files" }],
+  "kv_namespaces": [{ "binding": "LINK_CACHE" }],
   "observability": { "enabled": true }
 }

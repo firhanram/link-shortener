@@ -4,8 +4,8 @@ import { getPlatformProxy } from "wrangler";
 
 const TABLES = ["clicks", "bio_views", "bio_links", "links", "files"];
 
-export function useBindings(): Pick<Env, "DB" | "FILES"> {
-	const bindings = {} as Pick<Env, "DB" | "FILES">;
+export function useBindings(): Pick<Env, "DB" | "FILES" | "LINK_CACHE"> {
+	const bindings = {} as Pick<Env, "DB" | "FILES" | "LINK_CACHE">;
 	let dispose = async () => {};
 
 	beforeAll(async () => {
@@ -13,6 +13,7 @@ export function useBindings(): Pick<Env, "DB" | "FILES"> {
 		dispose = proxy.dispose;
 		bindings.DB = proxy.env.DB;
 		bindings.FILES = proxy.env.FILES;
+		bindings.LINK_CACHE = proxy.env.LINK_CACHE;
 		const sql = readdirSync("migrations")
 			.sort()
 			.map((file) => readFileSync(`migrations/${file}`, "utf8"))
@@ -31,6 +32,8 @@ export function useBindings(): Pick<Env, "DB" | "FILES"> {
 			...TABLES.map((table) => bindings.DB.prepare(`DELETE FROM ${table}`)),
 			bindings.DB.prepare("UPDATE profile SET badges = '[]', socials = '[]'"),
 		]);
+		const { keys } = await bindings.LINK_CACHE.list();
+		await Promise.all(keys.map((key) => bindings.LINK_CACHE.delete(key.name)));
 	});
 
 	afterAll(() => dispose());
